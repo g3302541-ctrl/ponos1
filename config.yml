@@ -1,0 +1,130 @@
+# GhostCandy Battle Pass
+# Сезон длится season.days дней. Опыт даётся только за выполнение заданий (и командой /bp xp).
+levels: 30
+xp-per-level: 1000
+# Разрешить забирать уже полученные награды после конца сезона
+claim-after-end: true
+# Часовой пояс для сброса заданий (пусто = часовой пояс сервера), например Europe/Moscow
+timezone: ""
+
+season:
+  days: 30
+  auto-start-first-run: true
+
+premium:
+  info-lore:
+    - '&7BP+ открывает верхнюю линию наград.'
+    - '&7Активируется администратором или в магазине.'
+    - '&eНажмите, чтобы узнать подробности.'
+  active-lore:
+    - '&aВам доступны все награды BP+.'
+  click-message:
+    - '&6BP+ &7открывает платные награды верхней линии.'
+    - '&7Чтобы получить BP+, обратитесь в магазин сервера.'
+
+messages:
+  prefix: '&dBP &8» &r'
+  level-up: '&aНовый уровень Battle Pass: &f%level%&a! Откройте &f/bp&a, чтобы забрать награды.'
+  quest-done: '&aЗадание выполнено: &f%quest% &7(+%xp% XP)'
+  reward-claimed: '&aНаграда получена: &f%reward% &7(уровень %level%)'
+  claimed-all: '&aПолучено наград: &f%count%'
+  nothing-to-claim: '&7Сейчас нет наград, которые можно забрать.'
+  need-premium: '&cЭта награда доступна только с BP+.'
+  level-too-low: '&cНужен %level% уровень.'
+  inventory-full: '&eИнвентарь полон, часть наград выпала рядом с вами.'
+  no-permission: '&cУ вас нет прав.'
+  player-not-found: '&cИгрок не найден.'
+  season-started: '&aСезон #%number% запущен на %days% дн. Все данные игроков сброшены.'
+  season-already: '&cСезон уже идёт. Используйте /bp restart.'
+  season-stopped: '&eСезон остановлен.'
+  season-extended: '&aСезон продлён на %days% дн.'
+  xp-changed: '&aИгрок %player%: опыт &f%xp%&a, уровень &f%level%&a.'
+  premium-given: '&aBP+ выдан игроку %player%.'
+  premium-taken: '&eBP+ забран у игрока %player%.'
+  premium-activated: '&6BP+ активирован! &7Откройте &f/bp&7, чтобы забрать награды.'
+  player-reset: '&eДанные игрока %player% сброшены.'
+  reloaded: '&aКонфиг перезагружен.'
+  saved: '&aДанные сохранены.'
+
+# Типы заданий: BLOCKS, MOB_KILLS, PLAYER_KILLS, PLAYTIME (минуты), FISH
+quests:
+  daily-count: 3
+  weekly-count: 3
+  daily:
+    d_blocks:   {type: BLOCKS, amount: 300, xp: 150, name: '&eШахтёр', desc: 'Сломайте 300 блоков.', icon: IRON_PICKAXE}
+    d_mobs:     {type: MOB_KILLS, amount: 25, xp: 150, name: '&eОхотник', desc: 'Убейте 25 мобов.', icon: IRON_SWORD}
+    d_players:  {type: PLAYER_KILLS, amount: 3, xp: 250, name: '&cБоец', desc: 'Убейте 3 игроков.', icon: DIAMOND_SWORD}
+    d_playtime: {type: PLAYTIME, amount: 30, xp: 120, name: '&aЖдун', desc: 'Проведите на сервере 30 минут.', icon: CLOCK}
+    d_fish:     {type: FISH, amount: 8, xp: 120, name: '&bРыбак', desc: 'Выловите 8 рыб.', icon: FISHING_ROD}
+  weekly:
+    w_blocks:   {type: BLOCKS, amount: 3000, xp: 700, name: '&6Бурильщик', desc: 'Сломайте 3000 блоков.', icon: DIAMOND_PICKAXE}
+    w_mobs:     {type: MOB_KILLS, amount: 250, xp: 700, name: '&6Истребитель', desc: 'Убейте 250 мобов.', icon: NETHERITE_SWORD}
+    w_players:  {type: PLAYER_KILLS, amount: 20, xp: 1000, name: '&cЛегенда арены', desc: 'Убейте 20 игроков.', icon: NETHERITE_AXE}
+    w_playtime: {type: PLAYTIME, amount: 240, xp: 600, name: '&aПостоялец', desc: 'Проведите на сервере 4 часа.', icon: RECOVERY_COMPASS}
+    w_fish:     {type: FISH, amount: 50, xp: 500, name: '&bМорской волк', desc: 'Выловите 50 рыб.', icon: COD}
+
+# Награды. items: "МАТЕРИАЛ:количество", commands: команды консоли (%player% = ник).
+# icon: материал для значка, model: свой item model из ресурс-пака (необязательно), amount: число на значке.
+rewards:
+  free:
+    '1': {name: '&fАлмазы x2', icon: DIAMOND, amount: 2, items: ['DIAMOND:2']}
+    '2': {name: '&fЖемчуг Края x4', icon: ENDER_PEARL, amount: 4, items: ['ENDER_PEARL:4']}
+    '3': {name: '&fАлмазы x2', icon: DIAMOND, amount: 2, items: ['DIAMOND:2']}
+    '4': {name: '&fАлмазы x2', icon: DIAMOND, amount: 2, items: ['DIAMOND:2']}
+    '5': {name: '&615 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 3, commands: ['playerpoints:points give %player% 15']}
+    '6': {name: '&fЖемчуг Края x4', icon: ENDER_PEARL, amount: 4, items: ['ENDER_PEARL:4']}
+    '7': {name: '&fЗолото x8', icon: GOLD_INGOT, amount: 8, items: ['GOLD_INGOT:8']}
+    '8': {name: '&fЖелезо x12', icon: IRON_INGOT, amount: 12, items: ['IRON_INGOT:12']}
+    '9': {name: '&fЖемчуг Края x4', icon: ENDER_PEARL, amount: 4, items: ['ENDER_PEARL:4']}
+    '10': {name: '&650 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 5, commands: ['playerpoints:points give %player% 50']}
+    '11': {name: '&fАлмазы x2', icon: DIAMOND, amount: 2, items: ['DIAMOND:2']}
+    '12': {name: '&fЖелезо x14', icon: IRON_INGOT, amount: 14, items: ['IRON_INGOT:14']}
+    '13': {name: '&fСтейки x18', icon: COOKED_BEEF, amount: 18, items: ['COOKED_BEEF:18']}
+    '14': {name: '&fАлмазы x2', icon: DIAMOND, amount: 2, items: ['DIAMOND:2']}
+    '15': {name: '&615 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 3, commands: ['playerpoints:points give %player% 15']}
+    '16': {name: '&fПузырьки опыта x10', icon: EXPERIENCE_BOTTLE, amount: 10, items: ['EXPERIENCE_BOTTLE:10']}
+    '17': {name: '&fЖелезо x14', icon: IRON_INGOT, amount: 14, items: ['IRON_INGOT:14']}
+    '18': {name: '&fСтейки x18', icon: COOKED_BEEF, amount: 18, items: ['COOKED_BEEF:18']}
+    '19': {name: '&fЖемчуг Края x4', icon: ENDER_PEARL, amount: 4, items: ['ENDER_PEARL:4']}
+    '20': {name: '&650 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 5, commands: ['playerpoints:points give %player% 50']}
+    '21': {name: '&fХлеб x20', icon: BREAD, amount: 20, items: ['BREAD:20']}
+    '22': {name: '&fЗолотые яблоки x2', icon: GOLDEN_APPLE, amount: 2, items: ['GOLDEN_APPLE:2']}
+    '23': {name: '&fАлмазы x2', icon: DIAMOND, amount: 2, items: ['DIAMOND:2']}
+    '24': {name: '&fЖелезо x16', icon: IRON_INGOT, amount: 16, items: ['IRON_INGOT:16']}
+    '25': {name: '&615 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 3, commands: ['playerpoints:points give %player% 15']}
+    '26': {name: '&fХлеб x20', icon: BREAD, amount: 20, items: ['BREAD:20']}
+    '27': {name: '&fЖемчуг Края x4', icon: ENDER_PEARL, amount: 4, items: ['ENDER_PEARL:4']}
+    '28': {name: '&fСтейки x20', icon: COOKED_BEEF, amount: 20, items: ['COOKED_BEEF:20']}
+    '29': {name: '&fХлеб x20', icon: BREAD, amount: 20, items: ['BREAD:20']}
+    '30': {name: '&650 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 5, commands: ['playerpoints:points give %player% 50']}
+  premium:
+    '1': {name: '&fАлмазы x5', icon: DIAMOND, amount: 5, items: ['DIAMOND:5']}
+    '2': {name: '&fНезеритовые обломки x2', icon: NETHERITE_SCRAP, amount: 2, items: ['NETHERITE_SCRAP:2']}
+    '3': {name: '&fНезеритовые обломки x2', icon: NETHERITE_SCRAP, amount: 2, items: ['NETHERITE_SCRAP:2']}
+    '4': {name: '&fАлмазы x5', icon: DIAMOND, amount: 5, items: ['DIAMOND:5']}
+    '5': {name: '&640 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 8, commands: ['playerpoints:points give %player% 40']}
+    '6': {name: '&fТотем бессмертия x1', icon: TOTEM_OF_UNDYING, amount: 1, items: ['TOTEM_OF_UNDYING:1']}
+    '7': {name: '&fИзумруды x24', icon: EMERALD, amount: 24, items: ['EMERALD:24']}
+    '8': {name: '&fТотем бессмертия x1', icon: TOTEM_OF_UNDYING, amount: 1, items: ['TOTEM_OF_UNDYING:1']}
+    '9': {name: '&fНезеритовые обломки x2', icon: NETHERITE_SCRAP, amount: 2, items: ['NETHERITE_SCRAP:2']}
+    '10': {name: '&6150 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 15, commands: ['playerpoints:points give %player% 150']}
+    '11': {name: '&fНезеритовые обломки x2', icon: NETHERITE_SCRAP, amount: 2, items: ['NETHERITE_SCRAP:2']}
+    '12': {name: '&fЖемчуг Края x14', icon: ENDER_PEARL, amount: 14, items: ['ENDER_PEARL:14']}
+    '13': {name: '&fТотем бессмертия x1', icon: TOTEM_OF_UNDYING, amount: 1, items: ['TOTEM_OF_UNDYING:1']}
+    '14': {name: '&fАлмазы x5', icon: DIAMOND, amount: 5, items: ['DIAMOND:5']}
+    '15': {name: '&640 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 8, commands: ['playerpoints:points give %player% 40']}
+    '16': {name: '&fЗолотые яблоки x6', icon: GOLDEN_APPLE, amount: 6, items: ['GOLDEN_APPLE:6']}
+    '17': {name: '&fТотем бессмертия x1', icon: TOTEM_OF_UNDYING, amount: 1, items: ['TOTEM_OF_UNDYING:1']}
+    '18': {name: '&fЖемчуг Края x14', icon: ENDER_PEARL, amount: 14, items: ['ENDER_PEARL:14']}
+    '19': {name: '&fЗачарованное яблоко x1', icon: ENCHANTED_GOLDEN_APPLE, amount: 1, items: ['ENCHANTED_GOLDEN_APPLE:1']}
+    '20': {name: '&6150 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 15, commands: ['playerpoints:points give %player% 150']}
+    '21': {name: '&fЗолотые яблоки x6', icon: GOLDEN_APPLE, amount: 6, items: ['GOLDEN_APPLE:6']}
+    '22': {name: '&fЖемчуг Края x16', icon: ENDER_PEARL, amount: 16, items: ['ENDER_PEARL:16']}
+    '23': {name: '&fИзумруды x28', icon: EMERALD, amount: 28, items: ['EMERALD:28']}
+    '24': {name: '&fНезеритовые обломки x2', icon: NETHERITE_SCRAP, amount: 2, items: ['NETHERITE_SCRAP:2']}
+    '25': {name: '&640 монет', model: 'ghostcandy:bp_icon_coin', icon: GOLD_NUGGET, amount: 8, commands: ['playerpoints:points give %player% 40']}
+    '26': {name: '&fЖемчуг Края x16', icon: ENDER_PEARL, amount: 16, items: ['ENDER_PEARL:16']}
+    '27': {name: '&fАлмазы x5', icon: DIAMOND, amount: 5, items: ['DIAMOND:5']}
+    '28': {name: '&fЗолотые яблоки x6', icon: GOLDEN_APPLE, amount: 6, items: ['GOLDEN_APPLE:6']}
+    '29': {name: '&fЗолотые яблоки x6', icon: GOLDEN_APPLE, amount: 6, items: ['GOLDEN_APPLE:6']}
+    '30': {name: '&dГранд-приз: 500 монет', model: 'ghostcandy:bp_icon_gem', icon: AMETHYST_SHARD, amount: 1, commands: ['playerpoints:points give %player% 500']}

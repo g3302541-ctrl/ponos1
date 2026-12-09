@@ -1,0 +1,22 @@
+name: GhostCandyBattlePass
+version: 1.0.0
+main: net.ghostcandy.battlepass.GhostCandyBattlePass
+api-version: '1.21'
+author: GhostCandy
+softdepend: [PlayerPoints]
+description: Battle Pass GhostCandy - 30 уровней, BP+, ежедневные и еженедельные задания.
+commands:
+  bp:
+    description: Открыть Battle Pass.
+    usage: /bp [quests|claim|help]
+    aliases: [battlepass]
+permissions:
+  bp.use:
+    description: Открывать Battle Pass.
+    default: true
+  bp.premium:
+    description: Даёт доступ к наградам BP+ без активации.
+    default: false
+  bp.admin:
+    description: Управление сезоном, опытом и BP+.
+    default: op
