@@ -14,7 +14,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -22,7 +21,8 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerStatisticIncrementEvent;
+import org.bukkit.Statistic;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.GameMode;
 import org.bukkit.inventory.Inventory;
@@ -55,22 +55,21 @@ import java.util.UUID;
  */
 public final class GhostCandyBattlePass extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
 
-    private static final String BUILD = "2026-12-09 bp2";
+    private static final String BUILD = "2026-12-09 bp3";
     private static final String BG_MAIN = "";
     private static final String BG_QUESTS = "";
-    private static final int MENU_SIZE = 45;
-    private static final int VISIBLE = 7;
+    private static final int MENU_SIZE = 54;
+    private static final int VISIBLE = 9;
 
-    // main menu slots
-    private static final int SLOT_CLOCK = 0, SLOT_BADGE = 2, SLOT_XP = 3, SLOT_CLAIM_ALL = 5, SLOT_PREMIUM = 7;
-    private static final int SLOT_LABEL_PREMIUM = 9, SLOT_LABEL_FREE = 27;
-    private static final int SLOT_LEFT = 18, SLOT_RIGHT = 26;
-    private static final int PREMIUM_ROW = 10, NODE_ROW = 19, FREE_ROW = 28;
-    private static final int SLOT_DAILY = 36, SLOT_WEEKLY = 37, SLOT_CLOSE = 44;
-    // quest menu slots
-    private static final int QUESTS_SIZE = 54;
-    private static final int[] DAILY_SLOTS = {12, 14, 16};
-    private static final int[] WEEKLY_SLOTS = {39, 41, 43};
+    // main menu slots (6 rows)
+    private static final int SLOT_CLOCK = 0, SLOT_BADGE = 1, SLOT_XP = 2, SLOT_CLAIM_ALL = 6, SLOT_PREMIUM = 8;
+    private static final int PREMIUM_ROW = 9, NODE_ROW = 18, FREE_ROW = 27;
+    private static final int SLOT_LABEL_PREMIUM = 36, SLOT_LABEL_FREE = 37;
+    private static final int SLOT_LEFT = 39, SLOT_RIGHT = 41;
+    private static final int SLOT_DAILY = 45, SLOT_WEEKLY = 46, SLOT_CLOSE = 53;
+    // quest menus: two groups of three quests, a progress bar under each
+    private static final int KIND_MAIN = 0, KIND_DAILY = 1, KIND_WEEKLY = 2;
+    private static final int[] QUEST_SLOTS = {12, 14, 16, 39, 41, 43};
 
     private final Map<UUID, PData> players = new HashMap<>();
     private final Map<String, Quest> dailyPool = new LinkedHashMap<>();
@@ -101,18 +100,18 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
         QuestState weekly = new QuestState();
     }
 
-    private record Quest(String id, String type, int amount, int xp, String name, String desc, Material icon) {
+    private record Quest(String id, String type, int amount, int xp, String name, String desc, Material icon, Set<Material> blocks) {
     }
 
     private static final class BpHolder implements InventoryHolder {
         private final UUID owner;
-        private final boolean quests;
+        private final int kind;
         private int page;
         private Inventory inventory;
 
-        private BpHolder(UUID owner, boolean quests, int page) {
+        private BpHolder(UUID owner, int kind, int page) {
             this.owner = owner;
-            this.quests = quests;
+            this.kind = kind;
             this.page = page;
         }
 
@@ -177,9 +176,14 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
             if (q == null) continue;
             Material icon = Material.matchMaterial(q.getString("icon", "PAPER"));
             if (icon == null) icon = Material.PAPER;
-            target.put(id, new Quest(id, q.getString("type", "BLOCKS").toUpperCase(Locale.ROOT),
+            Set<Material> blocks = new HashSet<>();
+            for (String b : q.getStringList("blocks")) {
+                Material bm = Material.matchMaterial(b);
+                if (bm != null) blocks.add(bm);
+            }
+            target.put(id, new Quest(id, q.getString("type", "PLAYTIME").toUpperCase(Locale.ROOT),
                     Math.max(1, q.getInt("amount", 1)), q.getInt("xp", 100),
-                    q.getString("name", id), q.getString("desc", ""), icon));
+                    q.getString("name", id), q.getString("desc", ""), icon, blocks));
         }
     }
 
@@ -333,12 +337,12 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
     private void ensureQuests(UUID id, PData d) {
         long dp = dayPeriod();
         if (d.daily.period != dp) {
-            d.daily = roll(dailyPool, getConfig().getInt("quests.daily-count", 3), id, dp);
+            d.daily = roll(dailyPool, getConfig().getInt("quests.daily-count", 6), id, dp);
             dirty = true;
         }
         long wp = weekPeriod();
         if (d.weekly.period != wp) {
-            d.weekly = roll(weeklyPool, getConfig().getInt("quests.weekly-count", 3), id, wp + 1_000_000L);
+            d.weekly = roll(weeklyPool, getConfig().getInt("quests.weekly-count", 6), id, wp + 1_000_000L);
             d.weekly.period = wp;
             dirty = true;
         }
@@ -349,23 +353,42 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
         s.period = period >= 1_000_000L ? period - 1_000_000L : period;
         List<String> ids = new ArrayList<>(pool.keySet());
         Collections.shuffle(ids, new Random(id.getMostSignificantBits() ^ id.getLeastSignificantBits() ^ (period * 31L)));
-        for (int i = 0; i < Math.min(Math.min(count, 3), ids.size()); i++) s.ids.add(ids.get(i));
+        for (int i = 0; i < Math.min(Math.min(count, 6), ids.size()); i++) s.ids.add(ids.get(i));
         return s;
     }
 
+    private final Map<UUID, int[]> cmRemainder = new HashMap<>();
+
     private void addProgress(Player p, String type, int amount) {
+        addProgress(p, type, amount, null);
+    }
+
+    private void addProgress(Player p, String type, int amount, Material block) {
         if (!seasonRunning() || amount <= 0) return;
         UUID id = p.getUniqueId();
         PData d = data(p);
         ensureQuests(id, d);
-        progressOn(p, d, d.daily, dailyPool, type, amount);
-        progressOn(p, d, d.weekly, weeklyPool, type, amount);
+        progressOn(p, d, d.daily, dailyPool, type, amount, block);
+        progressOn(p, d, d.weekly, weeklyPool, type, amount, block);
     }
 
-    private void progressOn(Player p, PData d, QuestState state, Map<String, Quest> pool, String type, int amount) {
+    private void addDistance(Player p, String type, int cm) {
+        if (!seasonRunning() || cm <= 0) return;
+        int[] rem = cmRemainder.computeIfAbsent(p.getUniqueId(), k -> new int[2]);
+        int idx = type.equals("WALK") ? 0 : 1;
+        rem[idx] += cm;
+        int meters = rem[idx] / 100;
+        if (meters > 0) {
+            rem[idx] -= meters * 100;
+            addProgress(p, type, meters, null);
+        }
+    }
+
+    private void progressOn(Player p, PData d, QuestState state, Map<String, Quest> pool, String type, int amount, Material block) {
         for (String qid : state.ids) {
             Quest q = pool.get(qid);
             if (q == null || !q.type().equals(type) || state.done.contains(qid)) continue;
+            if (type.equals("MINE") && (block == null || !q.blocks().contains(block))) continue;
             int now = Math.min(q.amount(), state.progress.getOrDefault(qid, 0) + amount);
             state.progress.put(qid, now);
             dirty = true;
@@ -381,7 +404,7 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
     @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent e) {
         if (e.getPlayer().getGameMode() == GameMode.CREATIVE) return;
-        addProgress(e.getPlayer(), "BLOCKS", 1);
+        addProgress(e.getPlayer(), "MINE", 1, e.getBlock().getType());
     }
 
     @EventHandler
@@ -389,12 +412,16 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
         Player killer = e.getEntity().getKiller();
         if (killer == null || killer.equals(e.getEntity())) return;
         if (e.getEntity() instanceof Player) addProgress(killer, "PLAYER_KILLS", 1);
-        else if (e.getEntity() instanceof Mob) addProgress(killer, "MOB_KILLS", 1);
     }
 
-    @EventHandler
-    public void onFish(PlayerFishEvent e) {
-        if (e.getState() == PlayerFishEvent.State.CAUGHT_FISH) addProgress(e.getPlayer(), "FISH", 1);
+    @EventHandler(ignoreCancelled = true)
+    public void onStatistic(PlayerStatisticIncrementEvent e) {
+        Statistic st = e.getStatistic();
+        int delta = e.getNewValue() - e.getPreviousValue();
+        if (delta <= 0) return;
+        if (st == Statistic.JUMP) addProgress(e.getPlayer(), "JUMPS", delta);
+        else if (st == Statistic.WALK_ONE_CM || st == Statistic.SPRINT_ONE_CM) addDistance(e.getPlayer(), "WALK", delta);
+        else if (st == Statistic.AVIATE_ONE_CM) addDistance(e.getPlayer(), "ELYTRA", delta);
     }
 
     @EventHandler
@@ -495,18 +522,18 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
         PData d = data(p);
         ensureQuests(p.getUniqueId(), d);
         int page = Math.min(pages() - 1, levelOf(d) / VISIBLE);
-        BpHolder holder = new BpHolder(p.getUniqueId(), false, page);
+        BpHolder holder = new BpHolder(p.getUniqueId(), KIND_MAIN, page);
         Inventory inv = Bukkit.createInventory(holder, MENU_SIZE, title(BG_MAIN));
         holder.inventory = inv;
         fillMain(p, d, holder);
         p.openInventory(inv);
     }
 
-    private void openQuests(Player p) {
+    private void openQuests(Player p, int kind) {
         PData d = data(p);
         ensureQuests(p.getUniqueId(), d);
-        BpHolder holder = new BpHolder(p.getUniqueId(), true, 0);
-        Inventory inv = Bukkit.createInventory(holder, QUESTS_SIZE, title(BG_QUESTS));
+        BpHolder holder = new BpHolder(p.getUniqueId(), kind, 0);
+        Inventory inv = Bukkit.createInventory(holder, MENU_SIZE, title(BG_QUESTS));
         holder.inventory = inv;
         fillQuests(p, d, holder);
         p.openInventory(inv);
@@ -519,7 +546,7 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
     private void refresh(Player p, BpHolder holder) {
         PData d = data(p);
         ensureQuests(p.getUniqueId(), d);
-        if (holder.quests) fillQuests(p, d, holder);
+        if (holder.kind != KIND_MAIN) fillQuests(p, d, holder);
         else fillMain(p, d, holder);
     }
 
@@ -654,19 +681,26 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
     private void fillQuests(Player p, PData d, BpHolder h) {
         Inventory inv = h.inventory;
         inv.clear();
+        boolean weekly = h.kind == KIND_WEEKLY;
         inv.setItem(0, icon(Material.PAPER, "ghostcandy:bp_arrow_left", "&fНазад к Battle Pass", List.of(), 1, false));
-        long dayLeft = LocalDate.now(zone()).plusDays(1).atStartOfDay(zone()).toInstant().toEpochMilli() - System.currentTimeMillis();
-        long weekLeft = LocalDate.now(zone()).plusDays(8 - LocalDate.now(zone()).getDayOfWeek().getValue()).atStartOfDay(zone())
-                .toInstant().toEpochMilli() - System.currentTimeMillis();
-        inv.setItem(9, icon(Material.PAPER, "ghostcandy:bp_quest_daily", "&eЕжедневные задания",
-                List.of("&7Обновятся через: &f" + formatDuration(dayLeft)), 1, false));
-        inv.setItem(36, icon(Material.PAPER, "ghostcandy:bp_quest_weekly", "&dЕженедельные задания",
-                List.of("&7Обновятся через: &f" + formatDuration(weekLeft)), 1, false));
+        long left;
+        if (weekly) {
+            left = LocalDate.now(zone()).plusDays(8 - LocalDate.now(zone()).getDayOfWeek().getValue()).atStartOfDay(zone())
+                    .toInstant().toEpochMilli() - System.currentTimeMillis();
+        } else {
+            left = LocalDate.now(zone()).plusDays(1).atStartOfDay(zone()).toInstant().toEpochMilli() - System.currentTimeMillis();
+        }
+        QuestState state = weekly ? d.weekly : d.daily;
+        inv.setItem(9, icon(Material.PAPER, weekly ? "ghostcandy:bp_quest_weekly" : "ghostcandy:bp_quest_daily",
+                weekly ? "&dЕженедельные задания" : "&eЕжедневные задания",
+                List.of("&7Выполнено: &f" + state.done.size() + "&7/&f" + state.ids.size(),
+                        "&7Обновятся через: &f" + formatDuration(left)), 1, false));
+        inv.setItem(8, icon(Material.PAPER, weekly ? "ghostcandy:bp_quest_daily" : "ghostcandy:bp_quest_weekly",
+                weekly ? "&eЕжедневные задания" : "&dЕженедельные задания", List.of("&aНажмите, чтобы переключить."), 1, false));
         if (!seasonRunning()) {
             inv.setItem(4, icon(Material.PAPER, "ghostcandy:bp_clock", "&cСезон не активен", List.of("&7Опыт сейчас не начисляется."), 1, false));
         }
-        placeQuests(inv, d.daily, dailyPool, DAILY_SLOTS);
-        placeQuests(inv, d.weekly, weeklyPool, WEEKLY_SLOTS);
+        placeQuests(inv, state, weekly ? weeklyPool : dailyPool, QUEST_SLOTS);
     }
 
     private void placeQuests(Inventory inv, QuestState state, Map<String, Quest> pool, int[] slots) {
@@ -727,10 +761,13 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
         if (!(e.getWhoClicked() instanceof Player p)) return;
         if (e.getClickedInventory() == null || !e.getClickedInventory().equals(top)) return;
         int slot = e.getRawSlot();
-        if (holder.quests) {
+        if (holder.kind != KIND_MAIN) {
             if (slot == 0) {
                 click(p);
                 openMain(p);
+            } else if (slot == 8) {
+                click(p);
+                openQuests(p, holder.kind == KIND_WEEKLY ? KIND_DAILY : KIND_WEEKLY);
             }
             return;
         }
@@ -757,7 +794,7 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
             }
         } else if (slot == SLOT_DAILY || slot == SLOT_WEEKLY) {
             click(p);
-            openQuests(p);
+            openQuests(p, slot == SLOT_DAILY ? KIND_DAILY : KIND_WEEKLY);
             return;
         } else if (slot == SLOT_CLOSE) {
             p.closeInventory();
@@ -802,7 +839,7 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "quests", "tasks", "zadaniya" -> {
-                if (sender instanceof Player p) openQuests(p);
+                if (sender instanceof Player p) openQuests(p, args.length > 1 && args[1].equalsIgnoreCase("weekly") ? KIND_WEEKLY : KIND_DAILY);
                 return true;
             }
             case "claim" -> {

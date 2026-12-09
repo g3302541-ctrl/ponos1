@@ -46,22 +46,26 @@ messages:
   reloaded: '&aКонфиг перезагружен.'
   saved: '&aДанные сохранены.'
 
-# Типы заданий: BLOCKS, MOB_KILLS, PLAYER_KILLS, PLAYTIME (минуты), FISH
+# Типы заданий: PLAYER_KILLS (убийства игроков), PLAYTIME (минуты), MINE (блоки из списка blocks),
+# JUMPS (прыжки), WALK (метры пешком), ELYTRA (метры на элитрах).
+# Игроку выдаются все задания из списка (daily-count / weekly-count, максимум 6).
 quests:
-  daily-count: 3
-  weekly-count: 3
+  daily-count: 6
+  weekly-count: 6
   daily:
-    d_blocks:   {type: BLOCKS, amount: 300, xp: 150, name: '&eШахтёр', desc: 'Сломайте 300 блоков.', icon: IRON_PICKAXE}
-    d_mobs:     {type: MOB_KILLS, amount: 25, xp: 150, name: '&eОхотник', desc: 'Убейте 25 мобов.', icon: IRON_SWORD}
-    d_players:  {type: PLAYER_KILLS, amount: 3, xp: 250, name: '&cБоец', desc: 'Убейте 3 игроков.', icon: DIAMOND_SWORD}
-    d_playtime: {type: PLAYTIME, amount: 30, xp: 120, name: '&aЖдун', desc: 'Проведите на сервере 30 минут.', icon: CLOCK}
-    d_fish:     {type: FISH, amount: 8, xp: 120, name: '&bРыбак', desc: 'Выловите 8 рыб.', icon: FISHING_ROD}
+    d_kills:    {type: PLAYER_KILLS, amount: 5, xp: 150, name: '&cБоец', desc: 'Убейте 5 игроков.', icon: DIAMOND_SWORD}
+    d_playtime: {type: PLAYTIME, amount: 60, xp: 100, name: '&aПостоялец', desc: 'Проведите на сервере 60 минут.', icon: CLOCK}
+    d_mine:     {type: MINE, amount: 40, xp: 120, name: '&bШахтёр', desc: 'Добудьте 40 блоков: алмазная, золотая, изумрудная руда, обсидиан или незерит.', icon: DIAMOND_PICKAXE, blocks: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE, OBSIDIAN, ANCIENT_DEBRIS, NETHERITE_BLOCK]}
+    d_jumps:    {type: JUMPS, amount: 500, xp: 60, name: '&eПрыгун', desc: 'Прыгните 500 раз.', icon: RABBIT_FOOT}
+    d_walk:     {type: WALK, amount: 3000, xp: 80, name: '&6Путник', desc: 'Пройдите пешком 3000 блоков.', icon: LEATHER_BOOTS}
+    d_elytra:   {type: ELYTRA, amount: 2000, xp: 90, name: '&dЛётчик', desc: 'Пролетите 2000 блоков на элитрах.', icon: ELYTRA}
   weekly:
-    w_blocks:   {type: BLOCKS, amount: 3000, xp: 700, name: '&6Бурильщик', desc: 'Сломайте 3000 блоков.', icon: DIAMOND_PICKAXE}
-    w_mobs:     {type: MOB_KILLS, amount: 250, xp: 700, name: '&6Истребитель', desc: 'Убейте 250 мобов.', icon: NETHERITE_SWORD}
-    w_players:  {type: PLAYER_KILLS, amount: 20, xp: 1000, name: '&cЛегенда арены', desc: 'Убейте 20 игроков.', icon: NETHERITE_AXE}
-    w_playtime: {type: PLAYTIME, amount: 240, xp: 600, name: '&aПостоялец', desc: 'Проведите на сервере 4 часа.', icon: RECOVERY_COMPASS}
-    w_fish:     {type: FISH, amount: 50, xp: 500, name: '&bМорской волк', desc: 'Выловите 50 рыб.', icon: COD}
+    w_kills:    {type: PLAYER_KILLS, amount: 30, xp: 600, name: '&cЛегенда арены', desc: 'Убейте 30 игроков.', icon: NETHERITE_SWORD}
+    w_playtime: {type: PLAYTIME, amount: 600, xp: 500, name: '&aЗавсегдатай', desc: 'Проведите на сервере 10 часов.', icon: RECOVERY_COMPASS}
+    w_mine:     {type: MINE, amount: 250, xp: 500, name: '&bГлубинный бурильщик', desc: 'Добудьте 250 блоков: алмазная, золотая, изумрудная руда, обсидиан или незерит.', icon: NETHERITE_PICKAXE, blocks: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE, OBSIDIAN, ANCIENT_DEBRIS, NETHERITE_BLOCK]}
+    w_jumps:    {type: JUMPS, amount: 5000, xp: 300, name: '&eКузнечик', desc: 'Прыгните 5000 раз.', icon: SLIME_BALL}
+    w_walk:     {type: WALK, amount: 30000, xp: 400, name: '&6Странник', desc: 'Пройдите пешком 30000 блоков.', icon: IRON_BOOTS}
+    w_elytra:   {type: ELYTRA, amount: 20000, xp: 400, name: '&dПокоритель небес', desc: 'Пролетите 20000 блоков на элитрах.', icon: FIREWORK_ROCKET}
 
 # Награды. items: "МАТЕРИАЛ:количество", commands: команды консоли (%player% = ник).
 # icon: материал для значка, model: свой item model из ресурс-пака (необязательно), amount: число на значке.
