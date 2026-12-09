@@ -55,18 +55,19 @@ import java.util.UUID;
  */
 public final class GhostCandyBattlePass extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
 
-    private static final String BUILD = "2026-12-09 bp4";
+    private static final String BUILD = "2026-12-09 bp5";
     private static final String BG_MAIN = "";
     private static final String BG_QUESTS = "";
-    private static final int MENU_SIZE = 54;
+    private static final int MENU_SIZE = 45;
+    private static final int QUESTS_SIZE = 54;
     private static final int VISIBLE = 9;
 
     // main menu slots (6 rows)
     private static final int SLOT_CLOCK = 0, SLOT_BADGE = 1, SLOT_XP = 2, SLOT_CLAIM_ALL = 6, SLOT_PREMIUM = 8;
     private static final int PREMIUM_ROW = 9, NODE_ROW = 18, FREE_ROW = 27;
-    private static final int SLOT_LABEL_PREMIUM = 36, SLOT_LABEL_FREE = 37;
+    private static final int SLOT_LABEL_PREMIUM = 43, SLOT_LABEL_FREE = 44;
     private static final int SLOT_LEFT = 39, SLOT_RIGHT = 41;
-    private static final int SLOT_DAILY = 45, SLOT_WEEKLY = 46, SLOT_CLOSE = 53;
+    private static final int SLOT_DAILY = 36, SLOT_WEEKLY = 37, SLOT_CLOSE = -100;
     // quest menus: two groups of three quests, a progress bar under each
     private static final int KIND_MAIN = 0, KIND_DAILY = 1, KIND_WEEKLY = 2;
     private static final int[] QUEST_SLOTS = {11, 13, 15, 38, 40, 42};
@@ -533,7 +534,7 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
         PData d = data(p);
         ensureQuests(p.getUniqueId(), d);
         BpHolder holder = new BpHolder(p.getUniqueId(), kind, 0);
-        Inventory inv = Bukkit.createInventory(holder, MENU_SIZE, title(BG_QUESTS));
+        Inventory inv = Bukkit.createInventory(holder, QUESTS_SIZE, title(BG_QUESTS));
         holder.inventory = inv;
         fillQuests(p, d, holder);
         p.openInventory(inv);
@@ -618,7 +619,6 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
                 List.of("&7Выполнено: &f" + daily.done.size() + "&7/&f" + daily.ids.size(), "&aНажмите, чтобы открыть."), 1, false));
         inv.setItem(SLOT_WEEKLY, icon(Material.PAPER, "ghostcandy:bp_quest_weekly", "&dЕженедельные задания",
                 List.of("&7Выполнено: &f" + weekly.done.size() + "&7/&f" + weekly.ids.size(), "&aНажмите, чтобы открыть."), 1, false));
-        inv.setItem(SLOT_CLOSE, icon(Material.PAPER, "ghostcandy:bp_close", "&cЗакрыть", List.of(), 1, false));
     }
 
     private ItemStack nodeItem(PData d, int lvl) {
