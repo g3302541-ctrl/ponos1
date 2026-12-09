@@ -55,7 +55,7 @@ import java.util.UUID;
  */
 public final class GhostCandyBattlePass extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
 
-    private static final String BUILD = "2026-12-09 bp6";
+    private static final String BUILD = "2026-12-09 bp7";
     private static final String BG_MAIN = "";
     private static final String BG_QUESTS = "";
     private static final int MENU_SIZE = 45;
@@ -738,7 +738,7 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
             lore.add(done ? "&a✔ Выполнено" : "&eВ процессе");
             inv.setItem(slots[i], icon(q.icon(), null, (done ? "&a" : "&e") + q.name(), lore, 1, done));
             int pct = done ? 100 : Math.min(80, (int) (frac * 5) * 20);
-            inv.setItem(slots[i] + 9, icon(Material.PAPER, "ghostcandy:bp_bar_" + pct, done ? "&aВыполнено" : "&7" + fmtValue(q, progress) + " / " + fmtValue(q, q.amount()),
+            inv.setItem(slots[i] + 9, icon(Material.PAPER, (i >= 3 ? "ghostcandy:bp_barb_" : "ghostcandy:bp_bar_") + pct, done ? "&aВыполнено" : "&7" + fmtValue(q, progress) + " / " + fmtValue(q, q.amount()),
                     List.of(), 1, false));
         }
     }
