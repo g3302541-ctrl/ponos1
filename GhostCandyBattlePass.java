@@ -55,7 +55,7 @@ import java.util.UUID;
  */
 public final class GhostCandyBattlePass extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
 
-    private static final String BUILD = "2026-12-09 bp3";
+    private static final String BUILD = "2026-12-09 bp4";
     private static final String BG_MAIN = "";
     private static final String BG_QUESTS = "";
     private static final int MENU_SIZE = 54;
@@ -69,7 +69,7 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
     private static final int SLOT_DAILY = 45, SLOT_WEEKLY = 46, SLOT_CLOSE = 53;
     // quest menus: two groups of three quests, a progress bar under each
     private static final int KIND_MAIN = 0, KIND_DAILY = 1, KIND_WEEKLY = 2;
-    private static final int[] QUEST_SLOTS = {12, 14, 16, 39, 41, 43};
+    private static final int[] QUEST_SLOTS = {11, 13, 15, 38, 40, 42};
 
     private final Map<UUID, PData> players = new HashMap<>();
     private final Map<String, Quest> dailyPool = new LinkedHashMap<>();
