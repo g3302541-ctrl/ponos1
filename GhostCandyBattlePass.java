@@ -55,7 +55,7 @@ import java.util.UUID;
  */
 public final class GhostCandyBattlePass extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
 
-    private static final String BUILD = "2026-12-09 bp5";
+    private static final String BUILD = "2026-12-09 bp6";
     private static final String BG_MAIN = "";
     private static final String BG_QUESTS = "";
     private static final int MENU_SIZE = 45;
@@ -337,16 +337,35 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
 
     private void ensureQuests(UUID id, PData d) {
         long dp = dayPeriod();
-        if (d.daily.period != dp) {
+        if (d.daily.period != dp || brokenState(d.daily, dailyPool, getConfig().getInt("quests.daily-count", 6))) {
             d.daily = roll(dailyPool, getConfig().getInt("quests.daily-count", 6), id, dp);
             dirty = true;
         }
         long wp = weekPeriod();
-        if (d.weekly.period != wp) {
+        if (d.weekly.period != wp || brokenState(d.weekly, weeklyPool, getConfig().getInt("quests.weekly-count", 6))) {
             d.weekly = roll(weeklyPool, getConfig().getInt("quests.weekly-count", 6), id, wp + 1_000_000L);
             d.weekly.period = wp;
             dirty = true;
         }
+    }
+
+    /** True when the stored quests no longer match the config (quest ids changed or count differs). */
+    private boolean brokenState(QuestState state, Map<String, Quest> pool, int count) {
+        if (pool.isEmpty()) return false;
+        if (state.ids.size() != Math.min(Math.min(count, 6), pool.size())) return true;
+        for (String id : state.ids) if (!pool.containsKey(id)) return true;
+        return false;
+    }
+
+    private String fmtValue(Quest q, int value) {
+        if (q.type().equals("PLAYTIME")) {
+            int h = value / 60;
+            int m = value % 60;
+            if (h > 0 && m > 0) return h + "ч " + m + "м";
+            if (h > 0) return h + "ч";
+            return m + "м";
+        }
+        return String.valueOf(value);
     }
 
     private QuestState roll(Map<String, Quest> pool, int count, UUID id, long period) {
@@ -713,13 +732,13 @@ public final class GhostCandyBattlePass extends JavaPlugin implements Listener, 
             List<String> lore = new ArrayList<>();
             lore.add("&7" + q.desc());
             lore.add("");
-            lore.add("&7Прогресс: &f" + progress + "&7/&f" + q.amount());
+            lore.add("&7Прогресс: &f" + fmtValue(q, progress) + "&7/&f" + fmtValue(q, q.amount()));
             lore.add(bar(frac, 12));
             lore.add("&7Награда: &a+" + q.xp() + " XP");
             lore.add(done ? "&a✔ Выполнено" : "&eВ процессе");
             inv.setItem(slots[i], icon(q.icon(), null, (done ? "&a" : "&e") + q.name(), lore, 1, done));
             int pct = done ? 100 : Math.min(80, (int) (frac * 5) * 20);
-            inv.setItem(slots[i] + 9, icon(Material.PAPER, "ghostcandy:bp_bar_" + pct, done ? "&aВыполнено" : "&7" + progress + "/" + q.amount(),
+            inv.setItem(slots[i] + 9, icon(Material.PAPER, "ghostcandy:bp_bar_" + pct, done ? "&aВыполнено" : "&7" + fmtValue(q, progress) + " / " + fmtValue(q, q.amount()),
                     List.of(), 1, false));
         }
     }

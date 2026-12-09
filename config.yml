@@ -46,26 +46,34 @@ messages:
   reloaded: '&aКонфиг перезагружен.'
   saved: '&aДанные сохранены.'
 
-# Типы заданий: PLAYER_KILLS (убийства игроков), PLAYTIME (минуты), MINE (блоки из списка blocks),
+# Типы заданий: PLAYER_KILLS (убийства игроков), PLAYTIME (минуты), MINE (блоки из списка blocks, каждое задание на свои блоки),
 # JUMPS (прыжки), WALK (метры пешком), ELYTRA (метры на элитрах).
-# Игроку выдаются все задания из списка (daily-count / weekly-count, максимум 6).
+# Каждому игроку случайно выдаётся daily-count / weekly-count заданий (максимум 6) из списка ниже.
 quests:
   daily-count: 6
   weekly-count: 6
   daily:
-    d_kills:    {type: PLAYER_KILLS, amount: 5, xp: 150, name: '&cБоец', desc: 'Убейте 5 игроков.', icon: DIAMOND_SWORD}
-    d_playtime: {type: PLAYTIME, amount: 60, xp: 100, name: '&aПостоялец', desc: 'Проведите на сервере 60 минут.', icon: CLOCK}
-    d_mine:     {type: MINE, amount: 40, xp: 120, name: '&bШахтёр', desc: 'Добудьте 40 блоков: алмазная, золотая, изумрудная руда, обсидиан или незерит.', icon: DIAMOND_PICKAXE, blocks: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE, OBSIDIAN, ANCIENT_DEBRIS, NETHERITE_BLOCK]}
-    d_jumps:    {type: JUMPS, amount: 500, xp: 60, name: '&eПрыгун', desc: 'Прыгните 500 раз.', icon: RABBIT_FOOT}
-    d_walk:     {type: WALK, amount: 3000, xp: 80, name: '&6Путник', desc: 'Пройдите пешком 3000 блоков.', icon: LEATHER_BOOTS}
-    d_elytra:   {type: ELYTRA, amount: 2000, xp: 90, name: '&dЛётчик', desc: 'Пролетите 2000 блоков на элитрах.', icon: ELYTRA}
+    d_kills: {type: PLAYER_KILLS, amount: 5, xp: 150, name: '&cБоец', desc: 'Убейте 5 игроков.', icon: DIAMOND_SWORD}
+    d_playtime: {type: PLAYTIME, amount: 60, xp: 100, name: '&aПостоялец', desc: 'Проведите на сервере 1 час.', icon: CLOCK}
+    d_jumps: {type: JUMPS, amount: 500, xp: 60, name: '&eПрыгун', desc: 'Прыгните 500 раз.', icon: RABBIT_FOOT}
+    d_walk: {type: WALK, amount: 3000, xp: 80, name: '&6Путник', desc: 'Пройдите пешком 3000 блоков.', icon: LEATHER_BOOTS}
+    d_elytra: {type: ELYTRA, amount: 2000, xp: 90, name: '&dЛётчик', desc: 'Пролетите 2000 блоков на элитрах.', icon: ELYTRA}
+    d_diamond: {type: MINE, amount: 40, xp: 120, name: '&bАлмазная лихорадка', desc: 'Добудьте 40 алмазной руды.', icon: DIAMOND_PICKAXE, blocks: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE]}
+    d_gold: {type: MINE, amount: 60, xp: 100, name: '&6Золотоискатель', desc: 'Добудьте 60 золотой руды.', icon: GOLD_INGOT, blocks: [GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE]}
+    d_emerald: {type: MINE, amount: 30, xp: 110, name: '&aИзумрудный копатель', desc: 'Добудьте 30 изумрудной руды.', icon: EMERALD, blocks: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]}
+    d_netherite: {type: MINE, amount: 20, xp: 150, name: '&5Искатель незерита', desc: 'Добудьте 20 древних обломков или незеритовых блоков.', icon: NETHERITE_SCRAP, blocks: [ANCIENT_DEBRIS, NETHERITE_BLOCK]}
+    d_obsidian: {type: MINE, amount: 30, xp: 100, name: '&8Обсидиановый шахтёр', desc: 'Добудьте 30 обсидиана.', icon: OBSIDIAN, blocks: [OBSIDIAN]}
   weekly:
-    w_kills:    {type: PLAYER_KILLS, amount: 30, xp: 600, name: '&cЛегенда арены', desc: 'Убейте 30 игроков.', icon: NETHERITE_SWORD}
+    w_kills: {type: PLAYER_KILLS, amount: 30, xp: 600, name: '&cЛегенда арены', desc: 'Убейте 30 игроков.', icon: NETHERITE_SWORD}
     w_playtime: {type: PLAYTIME, amount: 600, xp: 500, name: '&aЗавсегдатай', desc: 'Проведите на сервере 10 часов.', icon: RECOVERY_COMPASS}
-    w_mine:     {type: MINE, amount: 250, xp: 500, name: '&bГлубинный бурильщик', desc: 'Добудьте 250 блоков: алмазная, золотая, изумрудная руда, обсидиан или незерит.', icon: NETHERITE_PICKAXE, blocks: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE, GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE, EMERALD_ORE, DEEPSLATE_EMERALD_ORE, OBSIDIAN, ANCIENT_DEBRIS, NETHERITE_BLOCK]}
-    w_jumps:    {type: JUMPS, amount: 5000, xp: 300, name: '&eКузнечик', desc: 'Прыгните 5000 раз.', icon: SLIME_BALL}
-    w_walk:     {type: WALK, amount: 30000, xp: 400, name: '&6Странник', desc: 'Пройдите пешком 30000 блоков.', icon: IRON_BOOTS}
-    w_elytra:   {type: ELYTRA, amount: 20000, xp: 400, name: '&dПокоритель небес', desc: 'Пролетите 20000 блоков на элитрах.', icon: FIREWORK_ROCKET}
+    w_jumps: {type: JUMPS, amount: 5000, xp: 300, name: '&eКузнечик', desc: 'Прыгните 5000 раз.', icon: SLIME_BALL}
+    w_walk: {type: WALK, amount: 30000, xp: 400, name: '&6Странник', desc: 'Пройдите пешком 30000 блоков.', icon: IRON_BOOTS}
+    w_elytra: {type: ELYTRA, amount: 20000, xp: 400, name: '&dПокоритель небес', desc: 'Пролетите 20000 блоков на элитрах.', icon: FIREWORK_ROCKET}
+    w_diamond: {type: MINE, amount: 400, xp: 500, name: '&bАлмазный магнат', desc: 'Добудьте 400 алмазной руды.', icon: DIAMOND_BLOCK, blocks: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE]}
+    w_gold: {type: MINE, amount: 600, xp: 450, name: '&6Золотая жила', desc: 'Добудьте 600 золотой руды.', icon: GOLD_BLOCK, blocks: [GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE]}
+    w_emerald: {type: MINE, amount: 300, xp: 500, name: '&aИзумрудный король', desc: 'Добудьте 300 изумрудной руды.', icon: EMERALD_BLOCK, blocks: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]}
+    w_netherite: {type: MINE, amount: 150, xp: 650, name: '&5Покоритель незерита', desc: 'Добудьте 150 древних обломков или незеритовых блоков.', icon: NETHERITE_INGOT, blocks: [ANCIENT_DEBRIS, NETHERITE_BLOCK]}
+    w_obsidian: {type: MINE, amount: 250, xp: 450, name: '&8Повелитель обсидиана', desc: 'Добудьте 250 обсидиана.', icon: CRYING_OBSIDIAN, blocks: [OBSIDIAN]}
 
 # Награды. items: "МАТЕРИАЛ:количество", commands: команды консоли (%player% = ник).
 # icon: материал для значка, model: свой item model из ресурс-пака (необязательно), amount: число на значке.
